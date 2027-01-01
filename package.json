@@ -1,0 +1,14 @@
+{
+  "name": "linecheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-friendly browser network checks and side-by-side route comparison",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "build:worker": "node tools/build.mjs --worker"
+  }
+}

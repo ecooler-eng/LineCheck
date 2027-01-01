@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1019">
+<meta name="referrer" content="no-referrer">
+<title>LineCheck · 线路测速与稳定性对比</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap toolbar">
+<h1><img src="./mark.svg" width="35" height="35" alt="">LineCheck</h1>
+<nav><button id="records"><i data-i="time"></i>历史记录</button><button id="info"><i data-i="help"></i>说明</button></nav>
+</div></header>
+<main class="wrap">
+<noscript>请用开启 JavaScript 的浏览器打开页面。</noscript>
+<div id="storage" class="callout" hidden>这个浏览器无法保存记录，请保持页面打开。</div>
+<section class="panel console" aria-label="线路测试">
+ <div class="dial">
+  <div class="seg" id="modes" aria-label="测试时长">
+   <button data-mode="quick" aria-pressed="true">快速测试</button>
+   <button data-mode="long" aria-pressed="false">5 分钟稳定性</button>
+  </div>
+  <div class="gauge">
+   <svg id="meter" viewBox="0 0 400 264" aria-hidden="true">
+    <defs>
+     <linearGradient id="range" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#41efc2"/><stop offset=".45" stop-color="#35d6e6"/><stop offset=".76" stop-color="#619dff"/><stop offset="1" stop-color="#a183ff"/></linearGradient>
+     <radialGradient id="halo"><stop stop-color="#3bdad3" stop-opacity=".095"/><stop offset="1" stop-color="#3bdad3" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="200" cy="182" r="173" fill="url(#halo)"/>
+    <g id="ticks"></g>
+    <path id="track" fill="none" stroke="url(#range)" stroke-width="9" stroke-linecap="round"/>
+    <path id="lit" fill="none" stroke="url(#range)" stroke-width="10" stroke-linecap="round"/>
+    <g id="needle"><circle r="14" fill="#47f5ca" opacity=".14"/><circle r="7.5" fill="#0e1822" stroke="#5cfed5" stroke-width="3"/><circle r="3.5" fill="#fff"/></g>
+   </svg>
+   <div class="reading">
+    <span><i data-i="download"></i>下载速度</span><strong id="down">0.00</strong><small>Mbps</small>
+   </div>
+  </div>
+  <button id="start" class="primary"><i data-i="play"></i><span>一键测速</span></button>
+  <div class="progress" hidden><div></div></div>
+  <div id="phase" role="status">约 20 秒 · 流量约 12 MB</div>
+ </div>
+ <div class="exit">
+  <div class="line"><span class="eyebrow"><i data-i="route"></i>当前线路</span>
+   <div class="ops"><button id="sync" aria-label="重新识别出口" title="重新识别出口"><i data-i="refresh"></i></button><button id="manage">管理标记</button></div>
+  </div>
+  <div class="line identity"><h2 id="name">准备测速</h2><button id="bind"><i data-i="pencil"></i>标记线路</button></div>
+  <div class="details" id="addressBox" hidden>
+   <button id="address" aria-label="显示或隐藏完整出口 IP"><span></span><i data-i="eye"></i></button><span id="isp"></span>
+  </div>
+  <p id="hint" class="muted">第一次测速将自动为出口命名，也可以自己标记。</p>
+ </div>
+ <div class="metrics">
+  <article><span><i data-i="upload"></i>上传速度</span><div><b id="up">—</b> Mbps</div></article>
+  <article><span><i data-i="ping"></i>响应延迟</span><div><b id="latency">—</b> ms</div></article>
+  <article><span><i data-i="wave"></i>抖动</span><div><b id="jitter">—</b> ms</div></article>
+  <article><span><i data-i="loss"></i>请求失败率</span><div><b id="failure">—</b> %</div></article>
+ </div>
+ <div class="checks">
+  <div class="line"><h3>网站连通性</h3><button id="detail" hidden><i data-i="chart"></i>本次详情</button></div>
+  <div class="services">
+   <div><i data-i="chat"></i>ChatGPT<span id="chat">待测</span></div>
+   <div><i data-i="star"></i>Gemini<span id="gemini">待测</span></div>
+  </div>
+ </div>
+</section>
+<div id="notice" class="callout" hidden role="status"></div>
+<section class="panel results">
+ <div class="line compare">
+  <h2><i data-i="bars"></i>线路对比</h2>
+  <div class="seg small" id="nets" aria-label="按接入网络分组">
+   <button data-net="any" aria-pressed="true">未分组</button><button data-net="wifi" aria-pressed="false">Wi-Fi</button><button data-net="cell" aria-pressed="false">蜂窝</button>
+  </div>
+ </div>
+ <div id="insight"></div>
+ <div id="table"></div>
+ <div class="line foot"><span id="scope"></span><button id="copy" hidden><i data-i="copy"></i>匿名复制</button></div>
+</section>
+<footer><i data-i="shield"></i>历史保存在本机 <span>·</span> 测速时会访问第三方服务</footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+<div class="line modalHead"><h2 id="modalTitle"></h2><button aria-label="关闭" id="close"><i data-i="close"></i></button></div>
+<div id="body"></div>
+</dialog>
+<template id="instructions">
+ <div class="prose">
+  <h3>换一条线路，再测一次</h3>
+  <p>在同一个浏览器、同一接入网络下手动切换节点。每轮测试期间让本页保持在前台。切换节点后点刷新复核出口，本页不读取代理配置，也不能替你切换线路。</p>
+  <p>选定「未分组」「Wi-Fi」或「蜂窝」后再测速，这个选择只用于对比归类。网站无法可靠识别手机的接入方式。分流时不同网址可能走不同出口。</p>
+  <h3>线路与标记</h3>
+  <p>新出口通过前后复核后自动编号。点击「标记线路」可填写名称、使用已有标记或取消记忆。脱敏地址、出口标识、标记和最近 100 条记录只存入本浏览器。清除网站数据会丢失记录。</p>
+  <p>出口有变化、检测到不同 IPv4 或复核失败时，结果只存档。多个节点共用一个公网 IP 时无法凭出口区分。历史详情中可逐条修改标记或撤销，管理标记中可以统一改名。</p>
+  <h3>怎么看结果</h3>
+  <p>在 Cloudflare 测速点预热后，快速模式采样约 12 秒，稳定性模式采样约 5 分钟。随后分别下载 5 MB、并发下载共 5 MB、上传 2 MB 随机数据。完成整轮通常需要更多时间，使用移动网络会消耗流量。</p>
+  <p>延迟取 1 KB HTTPS 请求耗时中位数，抖动取相邻成功请求耗时差的中位数。超过 4 秒或请求不完整计为失败。请求失败率和网络层丢包率是不同指标。</p>
+  <p>只比较同一分组、模式、测速服务下，最近 30 分钟每条线路最后一轮。有效样本至少 8 次（长测 60 次）且传输完整才计分。参考分以失败率、延迟、抖动、下载和上传分别计 35、20、20、15、10 分，公式见源码。</p>
+  <h3>隐私与网站连通性</h3>
+  <p>点击测速或刷新后会访问 Cloudflare 和 ipify 核对出口。回到前台可能重新核对。测速还会请求 Google 公共 DNS 的示例查询、ChatGPT 和 Gemini 公共图标。服务商能看到访问它们的出口 IP。自托管版本可选用本站备用测速点。</p>
+  <p>图标请求可能返回错误页，仅表明浏览器收到响应，不能判断能否登录、聊天或衡量回答速度。匿名复制会移除自定义名称、时间、出口、位置和网络提供商信息。</p>
+ </div>
+</template>
+</body></html>
