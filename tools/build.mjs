@@ -1,0 +1,15 @@
+// Produce a portable, single-file page using only the Node.js standard library.
+import {readFile, writeFile, mkdir} from 'node:fs/promises'
+const worker=process.argv.includes('--worker')
+const read=name=>readFile(new URL('../'+name,import.meta.url),'utf8')
+const [page,css,logic,app,icon]=await Promise.all(['index.html','style.css','logic.js','app.js','mark.svg'].map(read))
+const js=logic.replace(/^export /gm,'')+'\n'+app.replace(/^import [^\n]+\n/,'')
+const iconURL='data:image/svg+xml;base64,'+Buffer.from(icon).toString('base64')
+const html=page.replaceAll('./mark.svg',iconURL)
+ .replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+css+'</style>')
+ .replace('<script type="module" src="./app.js"></script>',()=>'<script type="module">'+js+'</script>')
+ .replace('</head>',(worker?'<meta name="linecheck-fallback" content="same-origin">':'')+'</head>')
+const out=new URL(worker?'../dist-worker/':'../dist/',import.meta.url)
+await mkdir(out,{recursive:true})
+await writeFile(new URL('index.html',out),html)
+console.log('Built '+(worker?'dist-worker':'dist')+'/index.html')
